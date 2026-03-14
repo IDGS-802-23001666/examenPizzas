@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block container %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Reporte General de Ventas</h2>
+        <p class="text-sm text-gray-500 mb-6">Puedes buscar por mes (Enero) o por día de la semana (Monday/Lunes).</p>
+        
+        <form action="{{ url_for('consultas') }}" method="POST" class="flex items-end gap-4">
+            <div class="flex-1">
+                <input type="text" name="valor" placeholder="Ej: Febrero o Lunes" required
+                       class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-red-500 focus:border-red-500 block w-full p-2.5">
+            </div>
+            <button type="submit" class="text-white bg-red-600 hover:bg-red-700 font-medium rounded-lg text-sm px-6 py-2.5 transition-colors">
+                Consultar
+            </button>
+        </form>
+    </div>
+
+    {% if resultados %}
+    <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-gray-50 border-b flex justify-between items-center">
+            <h3 class="font-bold text-gray-700 uppercase">Ventas por {{ tipo }}: {{ busqueda }}</h3>
+            <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">{{ resultados|length }} registros</span>
+        </div>
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-100 border-b">
+                <tr>
+                    <th class="px-6 py-3">Fecha</th>
+                    <th class="px-6 py-3">Cliente</th>
+                    <th class="px-6 py-3">Importe</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in resultados %}
+                <tr class="bg-white border-b hover:bg-gray-50">
+                    <td class="px-6 py-4">{{ r.fecha.strftime('%d/%m/%Y') }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-900">{{ r.nombre }}</td>
+                    <td class="px-6 py-4 text-green-600 font-bold">${{ r.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="bg-gray-50 font-bold text-gray-900 border-t-2 border-gray-200">
+                <tr>
+                    <td colspan="2" class="px-6 py-4 text-right">TOTAL ACUMULADO:</td>
+                    <td class="px-6 py-4 text-red-600 text-lg">${{ total }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% elif busqueda %}
+    <div class="p-4 text-sm text-yellow-800 rounded-lg bg-yellow-50 border border-yellow-200" role="alert">
+        No se encontraron registros para: <strong>{{ busqueda }}</strong>.
+    </div>
+    {% endif %}
+
+    <div class="text-center mt-6">
+        <a href="{{ url_for('index') }}" class="text-gray-600 hover:text-red-600 text-sm font-medium flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Regresar a la Pizzería
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+
+{% block container %}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    
+    <div class="md:col-span-2 space-y-6">
+        <form action="/" method="POST" novalidate class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+            {{ form.csrf_token }}
+            <h3 class="text-lg font-bold text-gray-900 mb-4 border-b pb-2">Datos del Cliente y Pizza</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-900">Nombre</label>
+                    {{ form.nombre(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5") }}
+                </div>
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-900">Dirección</label>
+                    {{ form.direccion(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5") }}
+                </div>
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-900">Teléfono</label>
+                    {{ form.telefono(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5") }}
+                </div>
+            </div>
+
+            <hr class="my-6">
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <span class="block mb-4 text-sm font-bold text-gray-900">Tamaño Pizza</span>
+                    <ul class="space-y-3">
+                        {% for subfield in form.tamano %}
+                        <li class="flex items-center">
+                            {{ subfield(class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500") }}
+                            <label class="ms-2 text-sm font-medium text-gray-900">{{ subfield.label.text }}</label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div>
+                    <span class="block mb-4 text-sm font-bold text-gray-900">Ingredientes</span>
+                    <ul class="space-y-3">
+                        {% for subfield in form.ingredientes %}
+                        <li class="flex items-center">
+                            {{ subfield(class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500") }}
+                            <label class="ms-2 text-sm font-medium text-gray-900">{{ subfield.label.text }}</label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block mb-2 text-sm font-bold text-gray-900">Num de Pizzas</label>
+                        {{ form.num_pizzas(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5") }}
+                    </div>
+                    <button type="submit" name="agregar" value="agregar" class="w-full text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors">
+                        Agregar Pizza
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden mt-8">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-3">Tamaño</th>
+                            <th class="px-6 py-3">Ingredientes</th>
+                            <th class="px-6 py-3">Num. Pizzas</th>
+                            <th class="px-6 py-3">Sub Total</th>
+                            <th class="px-6 py-3">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in detalles %}
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium text-gray-900">{{ p.tamano }}</td>
+                            <td class="px-6 py-4">{{ p.ingredientes }}</td>
+                            <td class="px-6 py-4 text-center">{{ p.num_pizzas }}</td>
+                            <td class="px-6 py-4 font-bold text-green-600">${{ p.subtotal }}</td>
+                            <td class="px-6 py-4 text-center">
+                                <a href="{{ url_for('quitar', id_temp=p.id_temp) }}" class="text-red-600 hover:underline font-medium">Quitar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="p-4 border-t flex justify-end">
+                    <button type="submit" name="terminar" value="terminar" class="text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-12 py-3 text-center transition-colors">
+                        Terminar Pedido
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="space-y-6">
+        <div class="bg-gray-100 p-6 rounded-lg border border-gray-300">
+            <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-2">Ventas del día</h3>
+            <div class="space-y-3">
+                {% for v in ventas_hoy %}
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-900 font-medium">{{ v.nombre }}</span>
+                    <span class="text-gray-700">Total: ${{ v.total_cliente }}</span>
+                </div>
+                {% else %}
+                <p class="italic text-sm text-gray-500">No hay ventas registradas hoy.</p>
+                {% endfor %}
+                <hr class="border-gray-300">
+                <p class="text-xl font-bold text-gray-900">Ventas totales del día: <span class="text-green-700">${{ total_dia }}</span></p>
+            </div>
+            <a href="{{ url_for('consultas') }}" class="block w-full mt-6 text-center text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 transition-colors">
+                Ver Reportes Detallados
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
