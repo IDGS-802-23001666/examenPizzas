@@ -11,19 +11,19 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div>
                     <label class="block mb-2 text-sm font-medium text-gray-900">Nombre</label>
-                    {{ form.nombre(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5") }}
+                    {{ form.nombre(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5") }}
                 </div>
                 <div>
                     <label class="block mb-2 text-sm font-medium text-gray-900">Dirección</label>
-                    {{ form.direccion(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5") }}
+                    {{ form.direccion(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5") }}
                 </div>
                 <div>
                     <label class="block mb-2 text-sm font-medium text-gray-900">Teléfono</label>
-                    {{ form.telefono(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5") }}
+                    {{ form.telefono(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5") }}
                 </div>
                 <div>
                     <label class="block mb-2 text-sm font-medium text-gray-900">Fecha Pedido</label>
-                    {{ form.fecha_pedido(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5", type="date") }}
+                    {{ form.fecha_pedido(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5", type="date") }}
                 </div>
             </div>
 
@@ -35,7 +35,7 @@
                     <ul class="space-y-3">
                         {% for subfield in form.tamano %}
                         <li class="flex items-center">
-                            {{ subfield(class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500") }}
+                            {{ subfield(class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300") }}
                             <label class="ms-2 text-sm font-medium text-gray-900">{{ subfield.label.text }}</label>
                         </li>
                         {% endfor %}
@@ -47,7 +47,7 @@
                     <ul class="space-y-3">
                         {% for subfield in form.ingredientes %}
                         <li class="flex items-center">
-                            {{ subfield(class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500") }}
+                            {{ subfield(class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded") }}
                             <label class="ms-2 text-sm font-medium text-gray-900">{{ subfield.label.text }}</label>
                         </li>
                         {% endfor %}
@@ -71,9 +71,8 @@
                         <tr>
                             <th class="px-6 py-3">Tamaño</th>
                             <th class="px-6 py-3">Ingredientes</th>
-                            <th class="px-6 py-3">Pizzas</th>
                             <th class="px-6 py-3">Sub Total</th>
-                            <th class="px-6 py-3">Acción</th>
+                            <th class="px-6 py-3 text-center">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -81,10 +80,11 @@
                         <tr class="bg-white border-b hover:bg-gray-50">
                             <td class="px-6 py-4 font-medium text-gray-900">{{ p.tamano }}</td>
                             <td class="px-6 py-4">{{ p.ingredientes }}</td>
-                            <td class="px-6 py-4 text-center">{{ p.num_pizzas }}</td>
                             <td class="px-6 py-4 font-bold text-green-600">${{ p.subtotal }}</td>
-                            <td class="px-6 py-4 text-center">
-                                <a href="{{ url_for('quitar', id_temp=p.id_temp) }}" class="text-red-600 hover:underline font-medium">Quitar</a>
+                            <td class="px-6 py-4 text-center space-x-2">
+                                <a href="{{ url_for('cargar', id_temp=p.id_temp) }}" class="text-blue-600 hover:underline text-xs font-bold">Cargar Datos</a>
+                                <span class="text-gray-300">|</span>
+                                <a href="{{ url_for('quitar', id_temp=p.id_temp) }}" class="text-red-600 hover:underline text-xs font-bold">Quitar</a>
                             </td>
                         </tr>
                         {% endfor %}
@@ -100,33 +100,24 @@
     </div>
 
     <div class="space-y-6">
-        <div class="bg-gray-100 p-6 rounded-lg border border-gray-300 sticky top-4">
-            <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-2 flex items-center gap-2">
-                <span>📊</span> Ventas del día
-            </h3>
+        <div class="bg-gray-100 p-6 rounded-lg border border-gray-300">
+            <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-2">Ventas del día</h3>
             <div class="space-y-3">
                 {% for v in ventas_hoy %}
-                <div class="flex justify-between text-sm p-2 bg-white rounded border border-gray-200">
+                <div class="flex justify-between text-sm bg-white p-2 rounded border border-gray-200">
                     <span class="text-gray-900 font-medium">{{ v.nombre }}</span>
                     <span class="text-green-700 font-bold">${{ v.total_cliente }}</span>
                 </div>
                 {% else %}
                 <p class="italic text-sm text-gray-500 text-center py-4">No hay ventas registradas hoy.</p>
                 {% endfor %}
-                
-                <hr class="border-gray-300 my-4">
-                
-                <div class="bg-white p-4 rounded-lg border-2 border-green-500">
-                    <p class="text-xs uppercase text-gray-500 font-bold">Total Acumulado Hoy</p>
-                    <p class="text-3xl font-black text-green-700">${{ total_dia }}</p>
-                </div>
+                <hr class="border-gray-300">
+                <p class="text-xl font-bold text-gray-900">Total Hoy: <span class="text-green-700">${{ total_dia }}</span></p>
             </div>
-            
-            <a href="{{ url_for('consultas') }}" class="block w-full mt-6 text-center text-gray-900 bg-white border border-gray-200 hover:bg-gray-50 font-bold rounded-lg text-sm px-5 py-3 transition-all shadow-sm">
-                Ir a Reportes Generales →
+            <a href="{{ url_for('consultas') }}" class="block w-full mt-6 text-center text-gray-900 bg-white border border-gray-300 hover:bg-gray-50 font-bold rounded-lg text-sm px-5 py-3 transition-all">
+                Ir a Reportes →
             </a>
         </div>
     </div>
-
 </div>
 {% endblock %}
