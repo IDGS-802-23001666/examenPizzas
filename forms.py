@@ -1,11 +1,14 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField, RadioField, SelectMultipleField, widgets
 from wtforms.validators import DataRequired, NumberRange
+from wtforms.fields import DateField
 
 class PizzaForm(FlaskForm):
     nombre = StringField('Nombre', validators=[DataRequired(message="El nombre es obligatorio")])
     direccion = StringField('Dirección', validators=[DataRequired(message="La dirección es obligatoria")])
     telefono = StringField('Teléfono', validators=[DataRequired(message="El teléfono es obligatorio")])
+    fecha_pedido = DateField('Fecha del Pedido', format='%Y-%m-%d', 
+                            validators=[DataRequired(message="Selecciona una fecha")])
 
     tamano = RadioField('Tamaño Pizza', choices=[
         ('40', 'Chica $40'),

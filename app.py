@@ -77,6 +77,7 @@ def index():
                 # Guardar Pedido [cite: 58, 59]
                 nuevo_pedido = Pedido(
                     id_cliente=nuevo_cliente.id_cliente,
+                    fecha=form.fecha_pedido.data,
                     total=gran_total
                 )
                 db.session.add(nuevo_pedido)

@@ -4,11 +4,11 @@
 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
     
     <div class="md:col-span-2 space-y-6">
-        <form action="/" method="POST" novalidate class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+        <form action="/" method="POST" class="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
             {{ form.csrf_token }}
             <h3 class="text-lg font-bold text-gray-900 mb-4 border-b pb-2">Datos del Cliente y Pizza</h3>
             
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div>
                     <label class="block mb-2 text-sm font-medium text-gray-900">Nombre</label>
                     {{ form.nombre(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5") }}
@@ -20,6 +20,10 @@
                 <div>
                     <label class="block mb-2 text-sm font-medium text-gray-900">Teléfono</label>
                     {{ form.telefono(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5") }}
+                </div>
+                <div>
+                    <label class="block mb-2 text-sm font-medium text-gray-900">Fecha Pedido</label>
+                    {{ form.fecha_pedido(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5", type="date") }}
                 </div>
             </div>
 
@@ -55,7 +59,7 @@
                         <label class="block mb-2 text-sm font-bold text-gray-900">Num de Pizzas</label>
                         {{ form.num_pizzas(class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5") }}
                     </div>
-                    <button type="submit" name="agregar" value="agregar" class="w-full text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors">
+                    <button type="submit" name="agregar" value="agregar" class="w-full text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors shadow-md">
                         Agregar Pizza
                     </button>
                 </div>
@@ -67,7 +71,7 @@
                         <tr>
                             <th class="px-6 py-3">Tamaño</th>
                             <th class="px-6 py-3">Ingredientes</th>
-                            <th class="px-6 py-3">Num. Pizzas</th>
+                            <th class="px-6 py-3">Pizzas</th>
                             <th class="px-6 py-3">Sub Total</th>
                             <th class="px-6 py-3">Acción</th>
                         </tr>
@@ -86,8 +90,8 @@
                         {% endfor %}
                     </tbody>
                 </table>
-                <div class="p-4 border-t flex justify-end">
-                    <button type="submit" name="terminar" value="terminar" class="text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-12 py-3 text-center transition-colors">
+                <div class="p-4 border-t flex justify-end bg-gray-50">
+                    <button type="submit" name="terminar" value="terminar" class="text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-12 py-3 text-center transition-all shadow-lg active:scale-95">
                         Terminar Pedido
                     </button>
                 </div>
@@ -96,24 +100,33 @@
     </div>
 
     <div class="space-y-6">
-        <div class="bg-gray-100 p-6 rounded-lg border border-gray-300">
-            <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-2">Ventas del día</h3>
+        <div class="bg-gray-100 p-6 rounded-lg border border-gray-300 sticky top-4">
+            <h3 class="text-lg font-bold text-gray-900 mb-4 border-b border-gray-300 pb-2 flex items-center gap-2">
+                <span>📊</span> Ventas del día
+            </h3>
             <div class="space-y-3">
                 {% for v in ventas_hoy %}
-                <div class="flex justify-between text-sm">
+                <div class="flex justify-between text-sm p-2 bg-white rounded border border-gray-200">
                     <span class="text-gray-900 font-medium">{{ v.nombre }}</span>
-                    <span class="text-gray-700">Total: ${{ v.total_cliente }}</span>
+                    <span class="text-green-700 font-bold">${{ v.total_cliente }}</span>
                 </div>
                 {% else %}
-                <p class="italic text-sm text-gray-500">No hay ventas registradas hoy.</p>
+                <p class="italic text-sm text-gray-500 text-center py-4">No hay ventas registradas hoy.</p>
                 {% endfor %}
-                <hr class="border-gray-300">
-                <p class="text-xl font-bold text-gray-900">Ventas totales del día: <span class="text-green-700">${{ total_dia }}</span></p>
+                
+                <hr class="border-gray-300 my-4">
+                
+                <div class="bg-white p-4 rounded-lg border-2 border-green-500">
+                    <p class="text-xs uppercase text-gray-500 font-bold">Total Acumulado Hoy</p>
+                    <p class="text-3xl font-black text-green-700">${{ total_dia }}</p>
+                </div>
             </div>
-            <a href="{{ url_for('consultas') }}" class="block w-full mt-6 text-center text-gray-900 bg-white border border-gray-300 hover:bg-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 transition-colors">
-                Ver Reportes Detallados
+            
+            <a href="{{ url_for('consultas') }}" class="block w-full mt-6 text-center text-gray-900 bg-white border border-gray-200 hover:bg-gray-50 font-bold rounded-lg text-sm px-5 py-3 transition-all shadow-sm">
+                Ir a Reportes Generales →
             </a>
         </div>
     </div>
+
 </div>
 {% endblock %}
